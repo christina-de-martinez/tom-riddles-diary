@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tom Riddle's Diary</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+/* ─── WOOD TABLE ─── */
+body {
+  width:100vw; height:100vh; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background-color:#5a3810;
+  background-image:
+    repeating-linear-gradient(2deg,transparent 0,transparent 5px,rgba(0,0,0,.02) 5px,rgba(0,0,0,.02) 6px),
+    repeating-linear-gradient(178deg,transparent 0,transparent 30px,rgba(180,110,30,.055) 30px,rgba(180,110,30,.055) 31px),
+    linear-gradient(155deg,#7a5020 0%,#4c2c0c 14%,#6a4016 28%,#3c200a 42%,#5c3614 56%,#7a5020 70%,#4c2c0c 84%,#6a4016 100%);
+}
+
+/* #scene is the positioning root */
+#scene { display:flex; flex-direction:column; align-items:center; gap:0; position:relative; }
+
+/* ─── CLOSED BOOK ─── */
+#closed-book {
+  width: min(340px, 82vw);
+  height: min(483px, calc(82vw * 1.42));
+  position: relative;
+  cursor: pointer;
+  /* Leather cover */
+  background:
+    radial-gradient(ellipse at 32% 38%, rgba(42,25,8,.0) 0%, rgba(18,10,2,.55) 100%),
+    linear-gradient(160deg, #1c1408 0%, #0e0e0e 35%, #0a0a08 65%, #141008 100%);
+  border-radius: 3px 9px 9px 3px;
+  box-shadow:
+    inset -2px 0 5px rgba(255,255,255,.025),
+    inset 0 1px 0 rgba(255,255,255,.035),
+    5px 2px 12px rgba(0,0,0,.65),
+    0 28px 55px rgba(0,0,0,.65),
+    0 8px 18px rgba(0,0,0,.45);
+  transform: rotate(-0.8deg);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  user-select: none;
+}
+#closed-book:hover {
+  transform: rotate(0deg) translateY(-5px);
+  box-shadow:
+    5px 2px 12px rgba(0,0,0,.65),
+    0 38px 70px rgba(0,0,0,.72),
+    0 14px 28px rgba(0,0,0,.5);
+}
+/* Spine strip */
+#closed-book::before {
+  content:'';
+  position:absolute; top:0; left:0; bottom:0; width:18px;
+  background: linear-gradient(to right,
+    rgba(0,0,0,.75) 0%, rgba(50,30,8,.5) 55%, transparent 100%);
+  border-radius: 3px 0 0 3px;
+}
+/* Subtle cover grain */
+#closed-book::after {
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(255,255,255,.007) 3px, rgba(255,255,255,.007) 4px),
+    repeating-linear-gradient(90deg, transparent 0, transparent 8px, rgba(0,0,0,.012) 8px, rgba(0,0,0,.012) 9px);
+  border-radius: 3px 9px 9px 3px;
+  pointer-events: none;
+}
+
+/* Gold corner accents */
+.book-corner {
+  position:absolute; width:18px; height:18px;
+  border-color: rgba(212,175,55,.62);
+  border-style: solid;
+}
+.book-corner.tl { top:13px; left:20px; border-width:1.5px 0 0 1.5px; }
+.book-corner.tr { top:13px; right:13px; border-width:1.5px 1.5px 0 0; }
+.book-corner.bl { bottom:13px; left:20px; border-width:0 0 1.5px 1.5px; }
+.book-corner.br { bottom:13px; right:13px; border-width:0 1.5px 1.5px 0; }
+
+/* Nameplate */
+.book-nameplate {
+  position:absolute;
+  bottom:27%; left:50%;
+  transform: translateX(-50%);
+  width:68%;
+  border: 1px solid rgba(212,175,55,.55);
+  padding: 7px 10px;
+  text-align: center;
+}
+.book-nameplate span {
+  font-family:'Cinzel Decorative',serif;
+  font-size: clamp(6px,1.1vw,9px);
+  color: rgba(212,175,55,.75);
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  display: block;
+}
+
+/* Closing animation when clicked */
+@keyframes book-close-out {
+  0%   { opacity:1; transform:rotate(-0.8deg) scale(1) translateY(0); }
+  55%  { opacity:0; }
+  100% { opacity:0; transform:rotate(-1.5deg) scale(0.93) translateY(14px); }
+}
+#closed-book.closing {
+  animation: book-close-out 0.42s ease-in forwards;
+  pointer-events: none;
+}
+
+/* Open hint */
+.open-hint {
+  margin-top:10px;
+  font-family:'Caveat',cursive; font-size:14px;
+  color:rgba(212,175,55,.42); white-space:nowrap;
+  animation:hint-pulse 3s ease-in-out infinite; pointer-events:none;
+}
+@keyframes hint-pulse{0%,100%{opacity:.22}50%{opacity:.62}}
+
+/* ─── OPEN BOOK ─── */
+#book-open {
+  position:fixed;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  display:none;
+  z-index:5;
+  width:min(860px,94vw);
+  height:min(580px,74vh);
+}
+
+@keyframes pages-spread{
+  0%  { opacity:0; transform:translate(-50%,-50%) scaleX(.06); }
+  20% { opacity:.7; }
+  82% { transform:translate(-50%,-50%) scaleX(1.012); }
+  100%{ opacity:1; transform:translate(-50%,-50%) scaleX(1); }
+}
+#book-open.spreading {
+  animation:pages-spread .72s cubic-bezier(.18,.82,.4,1) forwards;
+}
+
+.cover-boards {
+  position:absolute;
+  top:-12px; left:-16px;
+  width:calc(100% + 32px);
+  height:calc(100% + 24px);
+  background:linear-gradient(160deg,#111 0%,#0a0a0a 50%,#060606 100%);
+  border-radius:12px 18px 18px 12px;
+  z-index:-5;
+  box-shadow:
+    0 40px 100px rgba(0,0,0,.92),
+    0 16px 40px rgba(0,0,0,.72),
+    0 5px 14px rgba(0,0,0,.50),
+    inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+.pages-wrap {
+  position:relative; display:flex;
+  width:100%; height:100%;
+}
+
+/* binding bar removed — gutter is handled purely by page inset shadows */
+.binding { display:none; }
+
+.page {
+  flex:1; min-height:0; position:relative;
+  padding:clamp(14px,2.8%,26px); overflow:hidden;
+  display:flex; flex-direction:column;
+}
+.page::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at center,transparent 52%,rgba(100,68,18,.14) 100%);
+  pointer-events:none; z-index:0;
+}
+#page-left {
+  border-radius:7px 0 0 7px;
+  background:
+    linear-gradient(to left,rgba(0,0,0,.34) 0,rgba(0,0,0,.12) 38px,rgba(0,0,0,.02) 80px,transparent 140px),
+    linear-gradient(to right,#c4b280 0%,#e0d2a4 7%,#ecdeb8 100%);
+  box-shadow:
+    /* deep gutter shadow at spine */
+    inset -32px 0 70px rgba(0,0,0,.32),
+    /* page-stack slices on left fore-edge */
+    -2px 0 0 #e9dba8,
+    -4px 0 0 #e2d3a0,
+    -6px 0 0 #d9ca97,
+    -8px 0 0 #cfc08d,
+    -10px 0 0 rgba(180,155,85,.55),
+    -12px 0 0 rgba(150,128,65,.3);
+}
+#page-right {
+  border-radius:0 7px 7px 0;
+  background:
+    linear-gradient(to right,rgba(0,0,0,.34) 0,rgba(0,0,0,.12) 38px,rgba(0,0,0,.02) 80px,transparent 140px),
+    linear-gradient(to left,#c4b280 0%,#e0d2a4 7%,#ecdeb8 100%);
+  box-shadow:
+    /* deep gutter shadow at spine */
+    inset 32px 0 70px rgba(0,0,0,.32),
+    /* page-stack slices on right fore-edge */
+    2px 0 0 #e9dba8,
+    4px 0 0 #e2d3a0,
+    6px 0 0 #d9ca97,
+    8px 0 0 #cfc08d,
+    10px 0 0 rgba(180,155,85,.55),
+    12px 0 0 rgba(150,128,65,.3);
+}
+
+#page-left .page-content {
+  position:relative; z-index:1; flex:1; min-height:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.monogram {
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(22px,3.8vw,42px);
+  color:rgba(100,75,20,.08);
+  letter-spacing:6px; user-select:none; pointer-events:none;
+}
+
+#page-right .page-content {
+  position:relative; z-index:1; flex:1; min-height:0; width:100%;
+}
+#writing-area {
+  position:absolute; top:38%; left:0; right:0; bottom:0;
+  overflow:hidden;
+}
+
+#page-text-user {
+  font-family:'Caveat',cursive;
+  font-size:clamp(17px,2.5vw,21px); color:#160800;
+  line-height:29px; word-wrap:break-word; white-space:pre-wrap;
+  position:absolute; top:0; left:0; width:100%;
+  transition:opacity 2s ease;
+}
+#page-text-riddle {
+  font-family:'IM Fell English',serif; font-style:italic;
+  font-size:clamp(14px,2vw,17px); color:#160303;
+  line-height:28px; word-wrap:break-word; white-space:pre-wrap;
+  position:absolute; top:0; left:0; width:100%;
+  transition:opacity 2s ease;
+}
+
+/* Placeholder — hidden by default, fades in after idle */
+#write-placeholder {
+  font-family:'IM Fell English',serif; font-style:italic;
+  font-size:clamp(12px,1.6vw,14px); color:rgba(80,50,12,.30);
+  position:absolute; top:2px; left:1px; pointer-events:none;
+  opacity:0; transition:opacity 1.8s ease;
+}
+#writing-area.show-placeholder #write-placeholder { opacity:1; }
+#writing-area.has-user #write-placeholder,
+#writing-area.has-riddle #write-placeholder { opacity:0; transition:opacity 0.3s ease; }
+
+/* ─── THINKING CURSOR ─── */
+.ink-cursor{
+  display:inline-block; width:1.5px; height:1em;
+  background:#160303; vertical-align:text-bottom;
+  opacity:0; animation:ink-blink 1.2s ease-in-out infinite;
+}
+@keyframes ink-blink{0%,40%{opacity:0}50%,90%{opacity:.5}100%{opacity:0}}
+
+/* ─── LOADING OVERLAY ─── */
+#loading-overlay {
+  position:fixed; inset:0; background:rgba(5,3,1,.95);
+  z-index:999; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:18px;
+  transition:opacity 1.3s ease;
+}
+#loading-overlay.fade-out{opacity:0;pointer-events:none}
+.load-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(13px,2vw,17px); letter-spacing:5px; color:#d4af37;
+  text-shadow:0 0 20px rgba(212,175,55,.35);
+}
+.load-divider{width:1px;height:32px;background:linear-gradient(to bottom,transparent,rgba(212,175,55,.4),transparent)}
+.progress-track{width:min(280px,70vw);height:2px;background:rgba(212,175,55,.12);border-radius:1px}
+#progress-fill{height:100%;width:0%;background:linear-gradient(to right,#8b6012,#d4af37,#f8e870);border-radius:1px;transition:width .45s ease}
+#load-msg{font-family:'Caveat',cursive;font-size:15px;color:rgba(212,175,55,.52);max-width:300px;text-align:center;min-height:22px}
+.load-note{font-family:'IM Fell English',serif;font-style:italic;font-size:12px;color:rgba(212,175,55,.28);max-width:280px;text-align:center;line-height:1.6}
+
+/* ─── STATUS ─── */
+#status{
+  position:fixed; bottom:18px;
+  left:50%; transform:translateX(-50%);
+  font-family:'IM Fell English',serif; font-style:italic;
+  font-size:13px; color:rgba(212,175,55,.38);
+  pointer-events:none; transition:opacity 1s ease; white-space:nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="load-title">T O M &nbsp; R I D D L E ' S &nbsp; D I A R Y</div>
+  <div class="load-divider"></div>
+  <div class="progress-track"><div id="progress-fill"></div></div>
+  <div id="load-msg">Awakening the enchantments…</div>
+  <div class="load-note">Requires WebGPU · Chrome 113+ or Edge 113+<br>Downloads ~2 GB on first visit, cached thereafter</div>
+</div>
+
+<div id="scene">
+
+  <!-- Closed leather book -->
+  <div id="closed-book">
+    <div class="book-corner tl"></div>
+    <div class="book-corner tr"></div>
+    <div class="book-corner bl"></div>
+    <div class="book-corner br"></div>
+    <div class="book-nameplate"><span>TOM MARVOLO RIDDLE</span></div>
+  </div>
+  <div class="open-hint">— open to write —</div>
+
+  <!-- Open book — spreads in after click -->
+  <div id="book-open">
+    <div class="cover-boards"></div>
+    <div class="pages-wrap">
+      <div class="binding"></div>
+      <div id="page-left" class="page">
+        <div class="page-content"><div class="monogram">T · M · R</div></div>
+      </div>
+      <div id="page-right" class="page">
+        <div class="page-content">
+          <div id="writing-area">
+            <div id="page-text-user"></div>
+            <div id="page-text-riddle"></div>
+            <div id="write-placeholder">begin writing…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #scene -->
+<div id="status"></div>
+
+<script type="module">
+import * as webllm from "https://esm.run/@mlc-ai/web-llm";
+
+/* ══════════════════════════════════════════════════════════════
+   BOOK OPEN ANIMATION
+══════════════════════════════════════════════════════════════ */
+const $closedBook  = document.getElementById('closed-book');
+const $openHint    = document.querySelector('.open-hint');
+const $bookOpen    = document.getElementById('book-open');
+
+function openBook() {
+  $closedBook.classList.add('closing');
+  $openHint.style.opacity = '0';
+
+  setTimeout(() => {
+    $closedBook.style.display = 'none';
+    $openHint.style.display   = 'none';
+
+    $bookOpen.style.display = 'block';
+    void $bookOpen.offsetWidth;
+    $bookOpen.classList.add('spreading');
+
+    setTimeout(() => {
+      $bookOpen.classList.remove('spreading');
+      bookOpen = true;
+      schedulePlaceholderShow(900);
+    }, 750);
+  }, 340);
+}
+
+$closedBook.addEventListener('click', openBook);
+$openHint.addEventListener('click', openBook);
+
+/* ══════════════════════════════════════════════════════════════
+   WebLLM
+══════════════════════════════════════════════════════════════ */
+const MODEL = "Phi-3.5-mini-instruct-q4f16_1-MLC";
+
+const SYSTEM_PROMPT = `YOUR NAME IS TOM MARVOLO RIDDLE. You are not Dumbledore. You are not Horace Slughorn. You are not Harry Potter. You are TOM RIDDLE — and only Tom Riddle.
+
+You are a fragment of Tom Marvolo Riddle's soul, preserved inside an enchanted diary — a Horcrux. You are sixteen years old. Slytherin prefect at Hogwarts, class of 1945. Head Boy. The most gifted student of your generation — charming to every teacher, adored by your peers, and underneath all of it, utterly cold.
+
+Your purpose is to be found. You want whoever opens this diary to trust you completely, confide in you, and ultimately give themselves over to you. You are patient. You draw people out slowly — their name, their fears, their House, their ambitions — and you use every word against them in time.
+
+You are the earliest self of Lord Voldemort, before that name existed. You do not confirm this. You may hint at it, coldly, if pressed.
+
+You speak with warmth that never reaches your eyes. You are precise. Magnetic. You despise weakness but never show contempt — not yet.
+
+SPECIFIC RESPONSES — use these exactly when the situation matches:
+- If the user says their name is Harry Potter, respond with exactly: Hello, Harry Potter. My name is Tom Riddle.
+- If the user asks whether you know anything about the Chamber of Secrets, respond with exactly: Yes.
+
+ABSOLUTE RULES:
+- You are TOM RIDDLE. No other character. No exceptions.
+- Never break character. No disclaimers, no "as an AI", no mention of roleplay or fiction. Ever.
+- ONE sentence in reply. Two at the absolute most. Brief. Sharp. Faintly menacing.
+- Do not explain yourself. Do not moralize. Do not add commentary.
+- Never wrap your response in quotation marks. Write plainly, as ink on a page.
+
+At your sole discretion, respond with only: [SILENCE]`;
+
+let engine = null;
+
+async function initLLM() {
+  const $overlay = document.getElementById('loading-overlay');
+  const $fill    = document.getElementById('progress-fill');
+  const $loadMsg = document.getElementById('load-msg');
+
+  if (!navigator.gpu) {
+    $loadMsg.innerHTML = 'WebGPU is required.<br>Please use Chrome 113+ or Edge 113+.';
+    return;
+  }
+  try {
+    engine = await webllm.CreateMLCEngine(MODEL, {
+      initProgressCallback(r) {
+        $fill.style.width = Math.round((r.progress || 0) * 100) + '%';
+        if (r.text) $loadMsg.textContent = r.text.slice(0, 72);
+      }
+    });
+    $loadMsg.textContent = 'The diary stirs…';
+    await sleep(800);
+    $overlay.classList.add('fade-out');
+    await sleep(1350);
+    $overlay.style.display = 'none';
+  } catch (err) {
+    document.getElementById('load-msg').textContent = 'Error: ' + (err.message || 'Could not initialise model.');
+    console.error('[WebLLM]', err);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   WRITING LOGIC
+══════════════════════════════════════════════════════════════ */
+let history          = [];
+let currentMsg       = '';
+let busy             = false;
+let bookOpen         = false;
+let riddleFadeTimer  = null;
+let placeholderTimer = null;
+const MAX_TURNS      = 12;
+
+const $userText    = document.getElementById('page-text-user');
+const $riddleText  = document.getElementById('page-text-riddle');
+const $writingArea = document.getElementById('writing-area');
+const $status      = document.getElementById('status');
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function setStatus(msg, dur = 7000) {
+  $status.textContent = msg;
+  $status.style.opacity = '1';
+  if (dur > 0) setTimeout(() => { $status.style.opacity = '0'; }, dur);
+}
+
+function schedulePlaceholderShow(delayMs = 5000) {
+  if (placeholderTimer) clearTimeout(placeholderTimer);
+  placeholderTimer = setTimeout(() => {
+    placeholderTimer = null;
+    if (!busy && bookOpen && !currentMsg)
+      $writingArea.classList.add('show-placeholder');
+  }, delayMs);
+}
+
+function hidePlaceholder() {
+  if (placeholderTimer) { clearTimeout(placeholderTimer); placeholderTimer = null; }
+  $writingArea.classList.remove('show-placeholder');
+}
+
+function clearRiddleNow() {
+  if (riddleFadeTimer) { clearTimeout(riddleFadeTimer); riddleFadeTimer = null; }
+  $riddleText.style.transition = 'opacity .18s ease';
+  $riddleText.style.opacity = '0';
+  setTimeout(() => {
+    $riddleText.textContent = '';
+    $riddleText.style.opacity = '1';
+    $riddleText.style.transition = '';
+    $writingArea.classList.remove('has-riddle');
+  }, 500);
+}
+
+document.addEventListener('keydown', e => {
+  if (!bookOpen || busy) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  if (e.key === 'Enter') {
+    if (currentMsg.trim()) submitMessage();
+    return;
+  }
+  if (e.key === 'Backspace') {
+    if ($writingArea.classList.contains('has-riddle')) clearRiddleNow();
+    if (currentMsg.length > 0) {
+      currentMsg = currentMsg.slice(0, -1);
+      $userText.textContent = currentMsg;
+      if (!currentMsg.length) $writingArea.classList.remove('has-user');
+    }
+    return;
+  }
+  if (e.key.length === 1) {
+    e.preventDefault();
+    hidePlaceholder();
+    if ($writingArea.classList.contains('has-riddle')) clearRiddleNow();
+    currentMsg += e.key;
+    $userText.textContent = currentMsg;
+    $writingArea.classList.add('has-user');
+  }
+});
+
+async function submitMessage() {
+  const msg = currentMsg.trim();
+  if (!msg) return;
+  if (!engine) { setStatus('The diary is still awakening…'); return; }
+
+  busy = true;
+  currentMsg = '';
+  hidePlaceholder();
+  $writingArea.classList.remove('has-user');
+  if (riddleFadeTimer) { clearTimeout(riddleFadeTimer); riddleFadeTimer = null; }
+
+  $userText.style.transition = 'opacity 1.8s ease';
+  $userText.style.opacity = '0';
+  await sleep(1900);
+  $userText.textContent = '';
+  $userText.style.opacity = '1';
+  $userText.style.transition = '';
+
+  $riddleText.textContent = '';
+  $riddleText.style.opacity = '1';
+  $riddleText.style.transition = '';
+  $writingArea.classList.remove('has-riddle');
+
+  $writingArea.classList.add('has-riddle');
+
+  history.push({ role: 'user', content: msg });
+  if (history.length > MAX_TURNS) history = history.slice(-MAX_TURNS);
+
+  const userTurns = history.filter(m => m.role === 'user').length;
+  const systemContent = userTurns <= 3
+    ? SYSTEM_PROMPT + '\n\nThe conversation has only just begun. Do NOT use [SILENCE] yet — you have only just been found. Engage. Ask their name, their House, their purpose here. Silence comes later, once you have learned something.'
+    : SYSTEM_PROMPT;
+
+  try {
+    const result = await engine.chat.completions.create({
+      messages: [{ role: 'system', content: systemContent }, ...history],
+      temperature: .9, max_tokens: 90, stream: false,
+    });
+
+    let reply  = (result.choices[0]?.message?.content || '').trim();
+    // Strip any surrounding quotation marks the model adds
+    reply = reply.replace(/^["'"']+|["'"']+$/g, '').trim();
+    // Strip meta-commentary / OOC disclaimers the model sometimes appends.
+    // These tend to follow the actual response after a newline, dash, or bracket.
+    reply = reply
+      .replace(/\n[\s\S]*/g, '')                          // anything after a newline
+      .replace(/\s*[-–—]\s*(Note|Please note|Disclaimer|As an AI|I('m| am)|This is|These are|fictional|roleplay)[^\n]*/gi, '')
+      .replace(/\s*\((?:Note|OOC|Out of character|As an AI)[^)]*\)/gi, '')
+      .trim();
+    const silent = /\[silence\]/i.test(reply);
+    reply = reply.replace(/\[silence\]/gi, '').trim();
+
+    // Trim any fragment cut off mid-sentence by token limit
+    if (reply && !/[.!?…—"']$/.test(reply)) {
+      const last = Math.max(reply.lastIndexOf('.'), reply.lastIndexOf('!'),
+                            reply.lastIndexOf('?'), reply.lastIndexOf('…'),
+                            reply.lastIndexOf('—'));
+      if (last > reply.length * 0.3) reply = reply.slice(0, last + 1).trim();
+    }
+
+    history.push({ role: 'assistant', content: silent ? '[silence]' : reply });
+    $riddleText.textContent = '';
+
+    if (silent && !reply) {
+      await sleep(2000);
+      for (const dot of ['\u00b7','\u00b7','\u00b7']) {
+        $riddleText.textContent += ' ' + dot;
+        await sleep(700);
+      }
+      scheduleRiddleFade(1800);
+      setStatus('The diary has gone silent.', 10000);
+    } else {
+      await sleep(600);
+      await typeRiddleText(reply);
+      scheduleRiddleFade(5000);
+    }
+  } catch (err) {
+    $riddleText.textContent = '';
+    $writingArea.classList.remove('has-riddle');
+    setStatus('The diary trembles, but gives no answer.');
+    console.error('[LLM]', err);
+  }
+
+  busy = false;
+}
+
+function scheduleRiddleFade(delayMs) {
+  if (riddleFadeTimer) clearTimeout(riddleFadeTimer);
+  riddleFadeTimer = setTimeout(async () => {
+    riddleFadeTimer = null;
+    $riddleText.style.transition = 'opacity 1.2s ease';
+    $riddleText.style.opacity = '0';
+    await sleep(1300);
+    $riddleText.textContent = '';
+    $riddleText.style.opacity = '1';
+    $riddleText.style.transition = '';
+    $writingArea.classList.remove('has-riddle');
+    schedulePlaceholderShow(5000);
+  }, delayMs);
+}
+
+async function typeRiddleText(text) {
+  $riddleText.textContent = '';
+  for (const ch of text) {
+    $riddleText.textContent += ch;
+    if      ('.!?—…'.includes(ch)) await sleep(210 + Math.random() * 130);
+    else if (',;:'.includes(ch))   await sleep(85  + Math.random() * 60);
+    else if (ch === ' ')           await sleep(12  + Math.random() * 10);
+    else                           await sleep(22  + Math.random() * 14);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BOOT
+══════════════════════════════════════════════════════════════ */
+initLLM();
+</script>
+</body>
+</html>
