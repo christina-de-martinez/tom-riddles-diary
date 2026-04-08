@@ -1,6 +1,8 @@
 # Tom Riddle's Diary
 
-An interactive, in-browser experience inspired by the enchanted diary from the Harry Potter series. Open the diary, write in it, and receive responses from a fragment of Tom Riddle's soul — powered entirely by a local LLM running in your browser via WebGPU (no API keys, no server).
+An interactive, in-browser experience inspired by Tom Riddle's diary from the Harry Potter series. Open the diary, write in it, and receive responses from a fragment of Tom Riddle's soul.
+
+This is powered entirely by a local LLM running in your browser via WebGPU. No API keys, no server, and your conversations with Tom never leave your device.
 
 ## How it works
 
